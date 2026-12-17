@@ -64,8 +64,6 @@ if __name__ == "__main__":
             args=(f"Customer-{i}",)
         )
         threads.append(t)
-
-    for t in threads:
         t.start()
 
     for t in threads:

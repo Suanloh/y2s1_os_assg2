@@ -8,9 +8,19 @@ tickets_sold = 0
 TOTAL_CUSTOMERS = 6
 INITIAL_SEATS = 3
 
-# Synchronization Primitives
-seat_semaphore = threading.Semaphore(INITIAL_SEATS)  # Tracks remaining seat capacity (3)
-booking_mutex = threading.Lock()                     # Protects shared counter updates
+# ---------------------------------------------------------------------
+# SYNCHRONIZATION MECHANISMS (Aligned with Section 2.0 Algorithm Design)
+# 1. Counting Semaphore (seat_semaphore = 3):
+#    Prevents Data Inconsistency / Overbooking by strictly limiting
+#    admission to the 3 available seats. Once claimed, the semaphore
+#    is NOT released because a sold seat cannot be resold.
+# 2. Mutex Lock (booking_mutex):
+#    Prevents Race Conditions (lost updates) inside the Critical Section
+#    so only one admitted thread updates available_seats and tickets_sold
+#    at a time.
+# ---------------------------------------------------------------------
+seat_semaphore = threading.Semaphore(INITIAL_SEATS)
+booking_mutex = threading.Lock()
 
 # ONLY for clean console output (not used for booking synchronization)
 print_lock = threading.Lock()
@@ -23,14 +33,16 @@ def book_with_sync(customer_name):
     global available_seats, tickets_sold
     log(f"  [{customer_name}] Checking seat availability...")
 
-    # Stage 1: Capacity Control via Non-Blocking Counting Semaphore
+    # Stage 1: Data Inconsistency (Overbooking) Control via Counting Semaphore
+    # blocking=False turns extra customers away immediately when count == 0
     if seat_semaphore.acquire(blocking=False):
         log(f"  [{customer_name}] Seat found! Processing payment...")
 
         # Simulate network/payment processing delay
         time.sleep(0.1)
 
-        # --- CRITICAL SECTION START (PROTECTED BY MUTEX) ---
+        # Stage 2: Race Condition Control via Mutex Lock
+        # --- CRITICAL SECTION START (PROTECTED) ---
         with booking_mutex:
             available_seats -= 1
             tickets_sold += 1
@@ -40,7 +52,9 @@ def book_with_sync(customer_name):
                 f"(Seats remaining: {available_seats})"
             )
         # --- CRITICAL SECTION END ---
+        # Semaphore is intentionally NOT released (seat is permanently sold)
     else:
+        # Semaphore counter is 0; all seats have already been claimed
         log(f"  [{customer_name}] SOLD OUT! No seats available.")
 
 

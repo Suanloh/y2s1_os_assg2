@@ -1,5 +1,6 @@
 # Y2S1 Operating Systems Assignment 2 – Concurrent Processing and Synchronization
 ### Scenario Chosen: Online Ticket Booking System (OTS)
+>By Group 7 (KONG ZI XUAN, LIM ZHI BING, GONG MING EN, WAY JING WEI
 ## 1. Project Overview
 
 
